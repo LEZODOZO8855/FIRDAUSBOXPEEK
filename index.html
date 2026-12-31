@@ -1,0 +1,2365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BoxPeek — Home Storage Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f4efe6;
+      --border: #e8dfd2;
+      --border-strong: #d8cbb8;
+      --ink: #231f1d;
+      --muted: #6b625c;
+      --brand: #e06d44;
+      --brand-hover: #c95831;
+      --brand-soft: #fdece5;
+      --brand-ink: #ffffff;
+      --teal: #2b7a6f;
+      --teal-soft: #e6f3f1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #c63636;
+      --danger-soft: #fdeaea;
+      --radius-sm: 10px;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 8px rgba(35, 31, 29, 0.05);
+      --shadow-md: 0 8px 24px rgba(35, 31, 29, 0.08), 0 2px 6px rgba(35, 31, 29, 0.04);
+      --shadow-fab: 0 10px 24px rgba(224, 109, 68, 0.35);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button, .chip, .item-card, .fab, label.btn {
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .noscript-banner {
+      background: var(--amber-soft);
+      border: 1.5px solid #f5d68a;
+      color: #6f3b08;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: var(--space-4) auto 0;
+      max-width: 1080px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e06d44 0%, #f0915e 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(224, 109, 68, 0.28);
+      font-size: 20px;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible,
+    .chip:focus-visible,
+    .fab:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .btn-teal:hover {
+      background: #22635a;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #f6caca;
+    }
+
+    .btn-danger:hover {
+      background: #fbd9d9;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .btn-icon {
+      width: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: var(--space-4);
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+      margin-bottom: var(--space-4);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 44px 12px 44px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.96rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: #9b9088;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(43, 122, 111, 0.14);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .search-clear:hover {
+      background: var(--border);
+      color: var(--ink);
+    }
+
+    /* Filter chips */
+    .filter-section {
+      margin-bottom: var(--space-4);
+    }
+
+    .filter-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-2);
+      gap: var(--space-2);
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--teal);
+      border-radius: 8px;
+    }
+
+    .link-btn:hover {
+      background: var(--teal-soft);
+    }
+
+    .chips-row {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    .chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .chip-box.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .chip-add {
+      border-style: dashed;
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .chip-add:hover {
+      color: var(--brand);
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    /* Item grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .item-card:active {
+      transform: scale(0.985);
+    }
+
+    .item-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .item-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item-photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #9e9186;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .item-photo-placeholder span.emoji {
+      font-size: 1.85rem;
+      opacity: 0.75;
+    }
+
+    .item-body {
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag-room {
+      background: var(--brand-soft);
+      color: #b44b24;
+    }
+
+    .tag-box {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .item-desc {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8) var(--space-5);
+      text-align: center;
+      max-width: 480px;
+      margin: var(--space-6) auto;
+    }
+
+    .empty-illustration {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: var(--amber-soft);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      margin: 0 auto var(--space-4);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 var(--space-2);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .empty-state p {
+      margin: 0 0 var(--space-5);
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      height: 56px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--brand);
+      color: var(--brand-ink);
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-fab);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .fab:hover {
+      background: var(--brand-hover);
+      transform: translateY(-2px);
+    }
+
+    .fab:active {
+      transform: scale(0.96);
+    }
+
+    /* Modals / Bottom sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(35, 31, 29, 0.45);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -8px 32px rgba(35, 31, 29, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: var(--space-5);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .modal-footer {
+      padding: var(--space-3) var(--space-5) var(--space-5);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    /* Form elements */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(43, 122, 111, 0.14);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    .inline-add {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: 4px;
+    }
+
+    .inline-add .input {
+      flex: 1;
+    }
+
+    .form-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #f6caca;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Photo picker */
+    .photo-picker {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      text-align: center;
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      max-height: 220px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      background: var(--surface-soft);
+    }
+
+    .photo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .photo-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    /* Detail view */
+    .detail-photo {
+      width: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      max-height: 360px;
+    }
+
+    .detail-photo img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .detail-desc {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #463f3a;
+      white-space: pre-wrap;
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+
+    .meta-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+    }
+
+    .meta-box .k {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .meta-box .v {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Manage list */
+    .manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .manage-row-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .manage-row-info span.name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .manage-row-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .emoji-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .emoji-btn.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    /* Share modal */
+    .notice-card {
+      background: var(--amber-soft);
+      border: 1px solid #f5d68a;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: #6f3b08;
+      line-height: 1.45;
+    }
+
+    .share-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .share-block h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .share-block p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .status-note {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    .status-note.error {
+      color: var(--danger);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .storage-warning {
+      background: var(--amber-soft);
+      border: 1px solid #f5d68a;
+      color: #6f3b08;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      margin-bottom: var(--space-4);
+    }
+
+    .hide-xs {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .hide-xs {
+        display: inline;
+      }
+
+      .container {
+        padding: var(--space-6);
+      }
+
+      .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+        gap: var(--space-4);
+      }
+
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        padding: var(--space-4);
+      }
+
+      .modal-panel {
+        border-radius: 24px;
+        max-height: 88vh;
+      }
+
+      .fab {
+        right: 28px;
+        bottom: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📦</div>
+        <div class="brand-text">
+          <h1>BoxPeek</h1>
+          <p>Check what's inside without opening the box</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="openManageBtn" aria-label="Manage rooms and boxes">
+          <span aria-hidden="true">🏠</span>
+          <span class="hide-xs">Rooms &amp; Boxes</span>
+        </button>
+        <button type="button" class="btn btn-teal" id="openShareBtn" aria-label="Share with family">
+          <span aria-hidden="true">👨‍👩‍👧‍👦</span>
+          <span>Share</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <noscript>
+      <div class="noscript-banner">
+        <strong>Read-only viewer detected:</strong> Your phone's file viewer or chat app is blocking editing. To add or edit items, please save this file and open it in <strong>Chrome</strong>, <strong>Safari</strong>, or <strong>Edge</strong> (or host it online so everyone can open it via a link).
+      </div>
+    </noscript>
+    <div id="storageWarning" class="storage-warning" hidden></div>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </span>
+      <label for="searchInput" class="sr-only">Search items, descriptions, boxes, or rooms</label>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search item, description, or box name..."
+        autocomplete="off"
+      >
+      <button type="button" id="clearSearchBtn" class="search-clear" hidden aria-label="Clear search">×</button>
+    </div>
+
+    <section class="filter-section" aria-label="Filter by room">
+      <div class="filter-label-row">
+        <span class="filter-label">Room</span>
+      </div>
+      <div class="chips-row" id="roomChips"></div>
+    </section>
+
+    <section class="filter-section" aria-label="Filter by storage box" id="boxFilterSection">
+      <div class="filter-label-row">
+        <span class="filter-label">Storage Box</span>
+        <button type="button" class="link-btn" id="quickAddBoxBtn">+ New Box</button>
+      </div>
+      <div class="chips-row" id="boxChips"></div>
+    </section>
+
+    <section aria-label="Stored items">
+      <div id="itemsGrid" class="items-grid"></div>
+      <div id="emptyState" class="empty-state" hidden></div>
+    </section>
+  </main>
+
+  <button type="button" class="fab" id="fabAddItem" aria-label="Add new item">
+    <span aria-hidden="true" style="font-size: 1.25rem; line-height: 1;">+</span>
+    <span>Add Item</span>
+  </button>
+
+  <!-- Add / Edit Item Modal -->
+  <div class="modal-backdrop" id="itemModal" hidden role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="itemModalTitle">Add Item</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="itemModal" aria-label="Close">×</button>
+      </div>
+      <form id="itemForm" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;" novalidate>
+        <div class="modal-body">
+        <input type="hidden" id="itemId">
+        <div id="itemFormError" class="form-error" hidden></div>
+
+        <div class="field">
+          <label>Photo</label>
+          <div class="photo-picker">
+            <div class="photo-preview-box" id="photoPreviewWrap" hidden>
+              <img id="photoPreview" alt="Selected item preview">
+            </div>
+            <div class="photo-buttons">
+              <div class="btn btn-secondary file-btn">
+                <span aria-hidden="true">📷</span> Take Photo
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="Take a photo with camera">
+              </div>
+              <div class="btn btn-secondary file-btn">
+                <span aria-hidden="true">🖼️</span> Choose Photo
+                <input type="file" id="galleryInput" accept="image/*" aria-label="Choose a photo from gallery">
+              </div>
+              <button type="button" class="btn btn-danger" id="removePhotoBtn" hidden>Remove</button>
+            </div>
+            <div id="photoStatus" class="photo-status" hidden></div>
+            <span class="field-hint">Photos are automatically resized to stay fast on phones. If the camera or gallery doesn't open inside a chat app preview, open the link in Chrome or Safari and allow photo permission.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="itemName">Item Name *</label>
+          <input type="text" id="itemName" class="input" placeholder="e.g., Festive Cookie Tins, Camping Lantern" required maxlength="100">
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="itemRoom">Room *</label>
+            <select id="itemRoom" class="select" required></select>
+          </div>
+          <div class="field">
+            <label for="itemBox">Storage Box *</label>
+            <select id="itemBox" class="select" required></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inlineBoxName">Or add a new box to this room</label>
+          <div class="inline-add">
+            <input type="text" id="inlineBoxName" class="input" placeholder="e.g., Clear Bin A1" maxlength="60">
+            <button type="button" class="btn btn-secondary" id="inlineAddBoxBtn">Add Box</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="itemDesc">Description</label>
+          <textarea id="itemDesc" class="textarea" placeholder="Color, quantity, notes, or which part of the box it's in..." maxlength="600"></textarea>
+        </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="itemModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveItemBtn">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>Item Details</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="detailModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="detailDeleteBtn" style="margin-right: auto;">Delete</button>
+        <button type="button" class="btn btn-secondary" data-close="detailModal">Close</button>
+        <button type="button" class="btn btn-primary" id="detailEditBtn">Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Rooms & Boxes Modal -->
+  <div class="modal-backdrop" id="manageModal" hidden role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="manageModalTitle">Rooms &amp; Storage Boxes</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="manageModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tabRooms" role="tab" aria-selected="true">Rooms</button>
+          <button type="button" class="tab-btn" id="tabBoxes" role="tab" aria-selected="false">Storage Boxes</button>
+        </div>
+
+        <div id="manageError" class="form-error" hidden></div>
+
+        <!-- Rooms panel -->
+        <div id="roomsPanel" style="display: flex; flex-direction: column; gap: var(--space-4);">
+          <div class="field">
+            <label for="newRoomName">Add a new room</label>
+            <div class="emoji-picker" id="roomEmojiPicker" aria-label="Choose room icon"></div>
+            <div class="inline-add" style="margin-top: 8px;">
+              <input type="text" id="newRoomName" class="input" placeholder="e.g., Store Room, Garage, Kids Room" maxlength="40">
+              <button type="button" class="btn btn-primary" id="addRoomBtn">Add</button>
+            </div>
+          </div>
+          <div class="manage-list" id="roomsList"></div>
+        </div>
+
+        <!-- Boxes panel -->
+        <div id="boxesPanel" hidden style="display: none; flex-direction: column; gap: var(--space-4);">
+          <div class="field">
+            <label for="newBoxRoom">Add a storage box</label>
+            <select id="newBoxRoom" class="select"></select>
+            <div class="inline-add" style="margin-top: 8px;">
+              <input type="text" id="newBoxName" class="input" placeholder="e.g., Blue Tote 1, Top Shelf Box" maxlength="60">
+              <button type="button" class="btn btn-primary" id="addBoxBtn">Add</button>
+            </div>
+          </div>
+          <div class="manage-list" id="boxesList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="manageModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share with Family Modal -->
+  <div class="modal-backdrop" id="shareModal" hidden role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="shareModalTitle">Share with Family</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="shareModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="notice-card">
+          <strong>Good to know:</strong> This app runs privately on your device with no live cloud sync, so family members can't auto-edit the same live copy at once. Use the options below to send your list to family and load back their updates!
+        </div>
+
+        <div class="share-block">
+          <h3>1. Send readable list (for WhatsApp / Chat)</h3>
+          <p>Copies a clean list grouped by room and storage box so your family can view everything right away.</p>
+          <div class="share-actions">
+            <button type="button" class="btn btn-primary" id="copyTextListBtn">Copy List Text</button>
+          </div>
+          <div id="copyTextStatus" class="status-note" hidden></div>
+        </div>
+
+        <div class="share-block">
+          <h3>2. Share editable list with photos</h3>
+          <p>Export a backup file or copy the data code. Your family can open this app, import it, edit items, and send the updated file back.</p>
+          <div class="share-actions">
+            <button type="button" class="btn btn-teal" id="downloadJsonBtn">Download Backup (.json)</button>
+            <button type="button" class="btn btn-secondary" id="copyJsonBtn">Copy Data Code</button>
+          </div>
+          <span class="field-hint">Note: File download works when this app is downloaded and opened standalone in your browser.</span>
+          <div id="exportStatus" class="status-note" hidden></div>
+          <div id="exportCodeWrap" hidden style="display: flex; flex-direction: column; gap: var(--space-2);">
+            <label for="exportCodeText" style="font-size: 0.82rem; font-weight: 700; color: var(--ink);">Data code (tap &amp; hold to copy manually):</label>
+            <textarea id="exportCodeText" class="textarea" readonly style="min-height: 92px; font-family: monospace; font-size: 0.78rem;"></textarea>
+            <div class="share-actions">
+              <button type="button" class="btn btn-secondary" id="selectExportCodeBtn">Select All</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="share-block">
+          <h3>3. Load a family member's list</h3>
+          <p>Import a <code>.json</code> backup file or paste the data code to view and edit their list.</p>
+          <div class="share-actions">
+            <label class="btn btn-secondary" for="importFileInput">
+              <span aria-hidden="true">📂</span> Open Backup File
+            </label>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only">
+          </div>
+          <div class="field">
+            <label for="importJsonText" class="sr-only">Paste data code</label>
+            <textarea id="importJsonText" class="textarea" placeholder="Or paste data code here..." style="min-height: 76px; font-family: monospace; font-size: 0.8rem;"></textarea>
+          </div>
+          <div class="share-actions">
+            <button type="button" class="btn btn-primary" id="importMergeBtn">Merge Updates</button>
+            <button type="button" class="btn btn-secondary" id="importReplaceBtn">Replace My List</button>
+          </div>
+          <div id="importStatus" class="status-note" hidden></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="shareModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-backdrop" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-panel" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm Delete</h2>
+        <button type="button" class="btn btn-ghost btn-icon" data-close="confirmModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin: 0; font-size: 0.95rem; color: var(--ink);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="confirmModal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'boxpeek_inventory_v1';
+
+      const ROOM_EMOJIS = ['🛋️', '🛏️', '🍳', '🌿', '🛁', '📦', '🚗', '🧸', '👕', '🛠️', '📚', '🧺'];
+
+      const DEFAULT_ROOMS = [
+        { id: 'room-kitchen', name: 'Kitchen', emoji: '🍳' },
+        { id: 'room-living', name: 'Living Room', emoji: '🛋️' },
+        { id: 'room-bedroom', name: 'Bedroom', emoji: '🛏️' },
+        { id: 'room-outdoor', name: 'Outdoor', emoji: '🌿' }
+      ];
+
+      let state = {
+        rooms: [],
+        boxes: [],
+        items: []
+      };
+
+      let selectedRoomId = 'all';
+      let selectedBoxId = 'all';
+      let searchQuery = '';
+      let currentPhotoData = '';
+      let activeDetailItemId = null;
+      let selectedRoomEmoji = ROOM_EMOJIS[5];
+      let pendingConfirmAction = null;
+
+      function uid(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.rooms) && Array.isArray(parsed.boxes) && Array.isArray(parsed.items)) {
+              state = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          showStorageWarning('Your browser could not restore saved data. Changes will stay available while this page is open.');
+        }
+        state = {
+          rooms: DEFAULT_ROOMS.map(function (r) { return Object.assign({}, r); }),
+          boxes: [],
+          items: []
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          hideStorageWarning();
+        } catch (err) {
+          showStorageWarning('Device storage is full (usually from many large photos). Your latest change is kept in memory for this session — try downloading a backup from Share.');
+        }
+      }
+
+      function showStorageWarning(msg) {
+        const el = document.getElementById('storageWarning');
+        el.textContent = msg;
+        el.hidden = false;
+      }
+
+      function hideStorageWarning() {
+        const el = document.getElementById('storageWarning');
+        el.hidden = true;
+      }
+
+      function getRoom(id) {
+        return state.rooms.find(function (r) { return r.id === id; });
+      }
+
+      function getBox(id) {
+        return state.boxes.find(function (b) { return b.id === id; });
+      }
+
+      /* Modals */
+      function openModal(id) {
+        document.getElementById(id).hidden = false;
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).hidden = true;
+      }
+
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.getAttribute('data-close'));
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) {
+            backdrop.hidden = true;
+          }
+        });
+      });
+
+      function requestConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        openModal('confirmModal');
+      }
+
+      document.getElementById('confirmOkBtn').addEventListener('click', function () {
+        if (typeof pendingConfirmAction === 'function') {
+          pendingConfirmAction();
+        }
+        pendingConfirmAction = null;
+        closeModal('confirmModal');
+      });
+
+      /* Rendering */
+      function renderAll() {
+        if (selectedRoomId !== 'all' && !getRoom(selectedRoomId)) {
+          selectedRoomId = 'all';
+        }
+        if (selectedBoxId !== 'all') {
+          const b = getBox(selectedBoxId);
+          if (!b || (selectedRoomId !== 'all' && b.roomId !== selectedRoomId)) {
+            selectedBoxId = 'all';
+          }
+        }
+        renderRoomChips();
+        renderBoxChips();
+        renderItems();
+      }
+
+      function renderRoomChips() {
+        const container = document.getElementById('roomChips');
+        let html = '<button type="button" class="chip' + (selectedRoomId === 'all' ? ' active' : '') + '" data-room="all">✨ All Rooms</button>';
+        state.rooms.forEach(function (room) {
+          const active = selectedRoomId === room.id ? ' active' : '';
+          html += '<button type="button" class="chip' + active + '" data-room="' + escapeHtml(room.id) + '">' +
+            '<span aria-hidden="true">' + escapeHtml(room.emoji) + '</span> ' + escapeHtml(room.name) +
+            '</button>';
+        });
+        html += '<button type="button" class="chip chip-add" id="addRoomChipBtn">+ Room</button>';
+        container.innerHTML = html;
+
+        container.querySelectorAll('[data-room]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedRoomId = btn.getAttribute('data-room');
+            selectedBoxId = 'all';
+            renderAll();
+          });
+        });
+
+        document.getElementById('addRoomChipBtn').addEventListener('click', function () {
+          openManageModal('rooms');
+        });
+      }
+
+      function renderBoxChips() {
+        const container = document.getElementById('boxChips');
+        const visibleBoxes = selectedRoomId === 'all'
+          ? state.boxes
+          : state.boxes.filter(function (b) { return b.roomId === selectedRoomId; });
+
+        if (visibleBoxes.length === 0) {
+          container.innerHTML = '<span style="font-size: 0.85rem; color: var(--muted); padding: 8px 0;">No storage boxes yet' +
+            (selectedRoomId !== 'all' ? ' in this room' : '') + '. Tap "+ New Box" to create one.</span>';
+          return;
+        }
+
+        let html = '<button type="button" class="chip chip-box' + (selectedBoxId === 'all' ? ' active' : '') + '" data-box="all">All Boxes</button>';
+        visibleBoxes.forEach(function (box) {
+          const active = selectedBoxId === box.id ? ' active' : '';
+          const room = getRoom(box.roomId);
+          const prefix = selectedRoomId === 'all' && room ? room.emoji + ' ' : '📦 ';
+          html += '<button type="button" class="chip chip-box' + active + '" data-box="' + escapeHtml(box.id) + '">' +
+            escapeHtml(prefix + box.name) +
+            '</button>';
+        });
+        container.innerHTML = html;
+
+        container.querySelectorAll('[data-box]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedBoxId = btn.getAttribute('data-box');
+            renderBoxChips();
+            renderItems();
+          });
+        });
+      }
+
+      function getFilteredItems() {
+        const q = searchQuery.trim().toLowerCase();
+        return state.items.filter(function (item) {
+          if (selectedRoomId !== 'all' && item.roomId !== selectedRoomId) return false;
+          if (selectedBoxId !== 'all' && item.boxId !== selectedBoxId) return false;
+          if (!q) return true;
+          const room = getRoom(item.roomId);
+          const box = getBox(item.boxId);
+          const haystack = [
+            item.name,
+            item.description,
+            room ? room.name : '',
+            box ? box.name : ''
+          ].join(' ').toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      function renderItems() {
+        const grid = document.getElementById('itemsGrid');
+        const empty = document.getElementById('emptyState');
+        const filtered = getFilteredItems();
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          empty.hidden = false;
+
+          if (state.items.length === 0) {
+            empty.innerHTML =
+              '<div class="empty-illustration" aria-hidden="true">📦</div>' +
+              '<h2>Your storage boxes are ready!</h2>' +
+              '<p>Start adding items with a photo and description so you and your family always know which box holds what.</p>' +
+              '<div class="empty-actions">' +
+                '<button type="button" class="btn btn-primary" id="emptyAddItemBtn">+ Add First Item</button>' +
+                '<button type="button" class="btn btn-secondary" id="emptyAddBoxBtn">Create a Box</button>' +
+              '</div>';
+            document.getElementById('emptyAddItemBtn').addEventListener('click', function () { openItemModal(null); });
+            document.getElementById('emptyAddBoxBtn').addEventListener('click', function () { openManageModal('boxes'); });
+          } else {
+            empty.innerHTML =
+              '<div class="empty-illustration" aria-hidden="true">🔍</div>' +
+              '<h2>No matching items</h2>' +
+              '<p>Try a different search term or clear your room and box filters.</p>' +
+              '<div class="empty-actions">' +
+                '<button type="button" class="btn btn-secondary" id="resetFiltersBtn">Show All Items</button>' +
+              '</div>';
+            document.getElementById('resetFiltersBtn').addEventListener('click', function () {
+              searchQuery = '';
+              selectedRoomId = 'all';
+              selectedBoxId = 'all';
+              document.getElementById('searchInput').value = '';
+              document.getElementById('clearSearchBtn').hidden = true;
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        empty.hidden = true;
+        grid.innerHTML = filtered.map(function (item) {
+          const room = getRoom(item.roomId);
+          const box = getBox(item.boxId);
+          const roomLabel = room ? (room.emoji + ' ' + room.name) : 'No Room';
+          const boxLabel = box ? ('📦 ' + box.name) : 'No Box';
+          const media = item.photo
+            ? '<img src="' + item.photo + '" alt="' + escapeHtml(item.name) + '" loading="lazy">'
+            : '<div class="item-photo-placeholder"><span class="emoji" aria-hidden="true">' + (room ? escapeHtml(room.emoji) : '📦') + '</span><span>No photo</span></div>';
+
+          return '<button type="button" class="item-card" data-item-id="' + escapeHtml(item.id) + '">' +
+            '<div class="item-photo-wrap">' + media + '</div>' +
+            '<div class="item-body">' +
+              '<div class="item-meta">' +
+                '<span class="tag tag-room">' + escapeHtml(roomLabel) + '</span>' +
+                '<span class="tag tag-box">' + escapeHtml(boxLabel) + '</span>' +
+              '</div>' +
+              '<h3 class="item-title">' + escapeHtml(item.name) + '</h3>' +
+              (item.description ? '<p class="item-desc">' + escapeHtml(item.description) + '</p>' : '') +
+            '</div>' +
+          '</button>';
+        }).join('');
+
+        grid.querySelectorAll('.item-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            openDetailModal(card.getAttribute('data-item-id'));
+          });
+        });
+      }
+
+      /* Search */
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', function () {
+        searchQuery = searchInput.value;
+        clearSearchBtn.hidden = searchQuery.length === 0;
+        renderItems();
+      });
+
+      clearSearchBtn.addEventListener('click', function () {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.hidden = true;
+        renderItems();
+        searchInput.focus();
+      });
+
+      /* Photo resize/compression */
+      function drawResizedToDataUrl(img) {
+        const maxSide = 800;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (!w || !h) {
+          throw new Error('Could not read the photo size. Please try another image.');
+        }
+        if (w > maxSide || h > maxSide) {
+          if (w > h) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', 0.72);
+      }
+
+      function compressWithFileReader(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onerror = function () { reject(new Error('Could not read the image file.')); };
+          reader.onload = function (e) {
+            const img = new Image();
+            img.onerror = function () { reject(new Error('This photo format is not supported by your browser. Try taking a JPEG photo instead.')); };
+            img.onload = function () {
+              try {
+                resolve(drawResizedToDataUrl(img));
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function compressImage(file) {
+        if (typeof URL !== 'undefined' && URL.createObjectURL) {
+          return new Promise(function (resolve, reject) {
+            let objectUrl = '';
+            try {
+              objectUrl = URL.createObjectURL(file);
+            } catch (e) {
+              compressWithFileReader(file).then(resolve).catch(reject);
+              return;
+            }
+            const img = new Image();
+            img.onload = function () {
+              try {
+                const dataUrl = drawResizedToDataUrl(img);
+                URL.revokeObjectURL(objectUrl);
+                resolve(dataUrl);
+              } catch (err) {
+                URL.revokeObjectURL(objectUrl);
+                reject(err);
+              }
+            };
+            img.onerror = function () {
+              URL.revokeObjectURL(objectUrl);
+              compressWithFileReader(file).then(resolve).catch(reject);
+            };
+            img.src = objectUrl;
+          });
+        }
+        return compressWithFileReader(file);
+      }
+
+      function updatePhotoPreview(dataUrl) {
+        currentPhotoData = dataUrl || '';
+        const wrap = document.getElementById('photoPreviewWrap');
+        const img = document.getElementById('photoPreview');
+        const removeBtn = document.getElementById('removePhotoBtn');
+        const statusEl = document.getElementById('photoStatus');
+        statusEl.hidden = true;
+        if (currentPhotoData) {
+          img.src = currentPhotoData;
+          wrap.hidden = false;
+          removeBtn.hidden = false;
+        } else {
+          img.removeAttribute('src');
+          wrap.hidden = true;
+          removeBtn.hidden = true;
+        }
+      }
+
+      function handlePhotoSelection(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const errEl = document.getElementById('itemFormError');
+        const statusEl = document.getElementById('photoStatus');
+        errEl.hidden = true;
+        statusEl.textContent = 'Processing photo...';
+        statusEl.hidden = false;
+        compressImage(file)
+          .then(function (dataUrl) {
+            updatePhotoPreview(dataUrl);
+          })
+          .catch(function (err) {
+            statusEl.hidden = true;
+            errEl.textContent = err.message || 'Could not process this photo.';
+            errEl.hidden = false;
+          })
+          .finally(function () {
+            input.value = '';
+          });
+      }
+
+      document.getElementById('cameraInput').addEventListener('change', function (e) { handlePhotoSelection(e.target); });
+      document.getElementById('galleryInput').addEventListener('change', function (e) { handlePhotoSelection(e.target); });
+      document.getElementById('removePhotoBtn').addEventListener('click', function () { updatePhotoPreview(''); });
+
+      /* Add / Edit Item Modal */
+      function populateRoomSelect(selectEl, preferredRoomId) {
+        selectEl.innerHTML = state.rooms.map(function (r) {
+          return '<option value="' + escapeHtml(r.id) + '">' + escapeHtml(r.emoji + ' ' + r.name) + '</option>';
+        }).join('');
+        if (preferredRoomId && getRoom(preferredRoomId)) {
+          selectEl.value = preferredRoomId;
+        }
+      }
+
+      function populateBoxSelect(roomId, preferredBoxId) {
+        const selectEl = document.getElementById('itemBox');
+        const boxes = state.boxes.filter(function (b) { return b.roomId === roomId; });
+        if (boxes.length === 0) {
+          selectEl.innerHTML = '<option value="">— Add a box below first —</option>';
+          return;
+        }
+        selectEl.innerHTML = boxes.map(function (b) {
+          return '<option value="' + escapeHtml(b.id) + '">' + escapeHtml(b.name) + '</option>';
+        }).join('');
+        if (preferredBoxId && boxes.some(function (b) { return b.id === preferredBoxId; })) {
+          selectEl.value = preferredBoxId;
+        }
+      }
+
+      function openItemModal(item) {
+        const errEl = document.getElementById('itemFormError');
+        errEl.hidden = true;
+        document.getElementById('inlineBoxName').value = '';
+
+        if (state.rooms.length === 0) {
+          openManageModal('rooms');
+          return;
+        }
+
+        const roomSelect = document.getElementById('itemRoom');
+        if (item) {
+          document.getElementById('itemModalTitle').textContent = 'Edit Item';
+          document.getElementById('saveItemBtn').textContent = 'Save Changes';
+          document.getElementById('itemId').value = item.id;
+          document.getElementById('itemName').value = item.name;
+          document.getElementById('itemDesc').value = item.description || '';
+          populateRoomSelect(roomSelect, item.roomId);
+          populateBoxSelect(roomSelect.value, item.boxId);
+          updatePhotoPreview(item.photo || '');
+        } else {
+          document.getElementById('itemModalTitle').textContent = 'Add Item';
+          document.getElementById('saveItemBtn').textContent = 'Save Item';
+          document.getElementById('itemId').value = '';
+          document.getElementById('itemName').value = '';
+          document.getElementById('itemDesc').value = '';
+          const defaultRoom = selectedRoomId !== 'all' ? selectedRoomId : state.rooms[0].id;
+          populateRoomSelect(roomSelect, defaultRoom);
+          const defaultBox = selectedBoxId !== 'all' ? selectedBoxId : null;
+          populateBoxSelect(roomSelect.value, defaultBox);
+          updatePhotoPreview('');
+        }
+        openModal('itemModal');
+      }
+
+      document.getElementById('fabAddItem').addEventListener('click', function () {
+        openItemModal(null);
+      });
+
+      document.getElementById('itemRoom').addEventListener('change', function (e) {
+        populateBoxSelect(e.target.value, null);
+      });
+
+      document.getElementById('inlineAddBoxBtn').addEventListener('click', function () {
+        const input = document.getElementById('inlineBoxName');
+        const name = input.value.trim();
+        const roomId = document.getElementById('itemRoom').value;
+        const errEl = document.getElementById('itemFormError');
+        if (!name) {
+          errEl.textContent = 'Please type a name for the new storage box.';
+          errEl.hidden = false;
+          input.focus();
+          return;
+        }
+        errEl.hidden = true;
+        const newBox = { id: uid('box'), roomId: roomId, name: name };
+        state.boxes.push(newBox);
+        saveState();
+        input.value = '';
+        populateBoxSelect(roomId, newBox.id);
+        renderBoxChips();
+      });
+
+      document.getElementById('itemForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const errEl = document.getElementById('itemFormError');
+        const id = document.getElementById('itemId').value;
+        const name = document.getElementById('itemName').value.trim();
+        const roomId = document.getElementById('itemRoom').value;
+        let boxId = document.getElementById('itemBox').value;
+        const inlineBoxName = document.getElementById('inlineBoxName').value.trim();
+        const description = document.getElementById('itemDesc').value.trim();
+
+        if (!name) {
+          errEl.textContent = 'Please enter an item name.';
+          errEl.hidden = false;
+          document.getElementById('itemName').focus();
+          return;
+        }
+
+        if (!roomId) {
+          errEl.textContent = 'Please choose a room.';
+          errEl.hidden = false;
+          return;
+        }
+
+        // If user typed a box name inline without tapping "Add Box", create it smoothly
+        if (!boxId && inlineBoxName) {
+          const newBox = { id: uid('box'), roomId: roomId, name: inlineBoxName };
+          state.boxes.push(newBox);
+          boxId = newBox.id;
+        }
+
+        if (!boxId) {
+          errEl.textContent = 'Please choose or add a storage box for this item.';
+          errEl.hidden = false;
+          document.getElementById('inlineBoxName').focus();
+          return;
+        }
+
+        errEl.hidden = true;
+        const now = new Date().toISOString();
+
+        if (id) {
+          const existing = state.items.find(function (it) { return it.id === id; });
+          if (existing) {
+            existing.name = name;
+            existing.roomId = roomId;
+            existing.boxId = boxId;
+            existing.description = description;
+            existing.photo = currentPhotoData;
+            existing.updatedAt = now;
+          }
+        } else {
+          state.items.unshift({
+            id: uid('item'),
+            name: name,
+            roomId: roomId,
+            boxId: boxId,
+            description: description,
+            photo: currentPhotoData,
+            updatedAt: now
+          });
+        }
+
+        saveState();
+        closeModal('itemModal');
+        renderAll();
+      });
+
+      /* Item Detail Modal */
+      function openDetailModal(itemId) {
+        const item = state.items.find(function (it) { return it.id === itemId; });
+        if (!item) return;
+        activeDetailItemId = itemId;
+        const room = getRoom(item.roomId);
+        const box = getBox(item.boxId);
+        const photoHtml = item.photo
+          ? '<img src="' + item.photo + '" alt="' + escapeHtml(item.name) + '">'
+          : '<div class="item-photo-placeholder"><span class="emoji" aria-hidden="true">' + (room ? escapeHtml(room.emoji) : '📦') + '</span><span>No photo added</span></div>';
+
+        document.getElementById('detailBody').innerHTML =
+          '<div class="detail-photo">' + photoHtml + '</div>' +
+          '<h3 class="detail-title">' + escapeHtml(item.name) + '</h3>' +
+          '<div class="detail-meta-grid">' +
+            '<div class="meta-box"><div class="k">Room</div><div class="v">' + escapeHtml(room ? room.emoji + ' ' + room.name : 'Unknown') + '</div></div>' +
+            '<div class="meta-box"><div class="k">Storage Box</div><div class="v">📦 ' + escapeHtml(box ? box.name : 'Unknown') + '</div></div>' +
+          '</div>' +
+          (item.description
+            ? '<div class="field"><label>Description</label><p class="detail-desc">' + escapeHtml(item.description) + '</p></div>'
+            : '<p style="margin:0; font-size:0.9rem; color:var(--muted);">No description added yet.</p>');
+
+        openModal('detailModal');
+      }
+
+      document.getElementById('detailEditBtn').addEventListener('click', function () {
+        const item = state.items.find(function (it) { return it.id === activeDetailItemId; });
+        closeModal('detailModal');
+        if (item) openItemModal(item);
+      });
+
+      document.getElementById('detailDeleteBtn').addEventListener('click', function () {
+        const item = state.items.find(function (it) { return it.id === activeDetailItemId; });
+        if (!item) return;
+        requestConfirm(
+          'Delete Item',
+          'Remove "' + item.name + '" from your storage list?',
+          function () {
+            state.items = state.items.filter(function (it) { return it.id !== item.id; });
+            saveState();
+            closeModal('detailModal');
+            renderAll();
+          }
+        );
+      });
+
+      /* Manage Rooms & Boxes Modal */
+      function setManageTab(tab) {
+        const isRooms = tab === 'rooms';
+        document.getElementById('tabRooms').classList.toggle('active', isRooms);
+        document.getElementById('tabRooms').setAttribute('aria-selected', String(isRooms));
+        document.getElementById('tabBoxes').classList.toggle('active', !isRooms);
+        document.getElementById('tabBoxes').setAttribute('aria-selected', String(!isRooms));
+        const roomsPanel = document.getElementById('roomsPanel');
+        const boxesPanel = document.getElementById('boxesPanel');
+        roomsPanel.hidden = !isRooms;
+        roomsPanel.style.display = isRooms ? 'flex' : 'none';
+        boxesPanel.hidden = isRooms;
+        boxesPanel.style.display = isRooms ? 'none' : 'flex';
+        document.getElementById('manageError').hidden = true;
+        if (isRooms) {
+          renderRoomsManage();
+        } else {
+          renderBoxesManage();
+        }
+      }
+
+      function openManageModal(tab) {
+        setManageTab(tab || 'rooms');
+        openModal('manageModal');
+      }
+
+      document.getElementById('openManageBtn').addEventListener('click', function () { openManageModal('rooms'); });
+      document.getElementById('quickAddBoxBtn').addEventListener('click', function () { openManageModal('boxes'); });
+      document.getElementById('tabRooms').addEventListener('click', function () { setManageTab('rooms'); });
+      document.getElementById('tabBoxes').addEventListener('click', function () { setManageTab('boxes'); });
+
+      function renderEmojiPicker() {
+        const picker = document.getElementById('roomEmojiPicker');
+        picker.innerHTML = ROOM_EMOJIS.map(function (em) {
+          const sel = em === selectedRoomEmoji ? ' selected' : '';
+          return '<button type="button" class="emoji-btn' + sel + '" data-emoji="' + em + '" aria-label="Icon ' + em + '">' + em + '</button>';
+        }).join('');
+        picker.querySelectorAll('.emoji-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedRoomEmoji = btn.getAttribute('data-emoji');
+            renderEmojiPicker();
+          });
+        });
+      }
+
+      function renderRoomsManage() {
+        renderEmojiPicker();
+        const list = document.getElementById('roomsList');
+        if (state.rooms.length === 0) {
+          list.innerHTML = '<p style="font-size:0.88rem; color:var(--muted); margin:0;">No rooms yet.</p>';
+          return;
+        }
+        list.innerHTML = state.rooms.map(function (room) {
+          return '<div class="manage-row">' +
+            '<div class="manage-row-info">' +
+              '<span aria-hidden="true">' + escapeHtml(room.emoji) + '</span>' +
+              '<span class="name">' + escapeHtml(room.name) + '</span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger" style="min-height:34px; padding:0 10px; font-size:0.8rem;" data-del-room="' + escapeHtml(room.id) + '">Delete</button>' +
+          '</div>';
+        }).join('');
+
+        list.querySelectorAll('[data-del-room]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const roomId = btn.getAttribute('data-del-room');
+            const room = getRoom(roomId);
+            if (!room) return;
+            const errEl = document.getElementById('manageError');
+            const hasBoxes = state.boxes.some(function (b) { return b.roomId === roomId; });
+            const hasItems = state.items.some(function (it) { return it.roomId === roomId; });
+            if (hasBoxes || hasItems) {
+              errEl.textContent = 'Delete the storage boxes and items inside "' + room.name + '" first before deleting this room.';
+              errEl.hidden = false;
+              return;
+            }
+            errEl.hidden = true;
+            requestConfirm('Delete Room', 'Remove "' + room.name + '"?', function () {
+              state.rooms = state.rooms.filter(function (r) { return r.id !== roomId; });
+              saveState();
+              renderRoomsManage();
+              renderAll();
+            });
+          });
+        });
+      }
+
+      document.getElementById('addRoomBtn').addEventListener('click', function () {
+        const input = document.getElementById('newRoomName');
+        const name = input.value.trim();
+        const errEl = document.getElementById('manageError');
+        if (!name) {
+          errEl.textContent = 'Please enter a room name.';
+          errEl.hidden = false;
+          input.focus();
+          return;
+        }
+        errEl.hidden = true;
+        state.rooms.push({ id: uid('room'), name: name, emoji: selectedRoomEmoji });
+        saveState();
+        input.value = '';
+        renderRoomsManage();
+        renderAll();
+      });
+
+      function renderBoxesManage() {
+        const roomSelect = document.getElementById('newBoxRoom');
+        populateRoomSelect(roomSelect, selectedRoomId !== 'all' ? selectedRoomId : (state.rooms[0] && state.rooms[0].id));
+        const list = document.getElementById('boxesList');
+        if (state.boxes.length === 0) {
+          list.innerHTML = '<p style="font-size:0.88rem; color:var(--muted); margin:0;">No storage boxes added yet.</p>';
+          return;
+        }
+        list.innerHTML = state.boxes.map(function (box) {
+          const room = getRoom(box.roomId);
+          return '<div class="manage-row">' +
+            '<div class="manage-row-info" style="flex-direction:column; align-items:flex-start; gap:1px;">' +
+              '<span class="name">📦 ' + escapeHtml(box.name) + '</span>' +
+              '<span class="manage-row-sub">' + escapeHtml(room ? room.emoji + ' ' + room.name : 'Unknown room') + '</span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger" style="min-height:34px; padding:0 10px; font-size:0.8rem;" data-del-box="' + escapeHtml(box.id) + '">Delete</button>' +
+          '</div>';
+        }).join('');
+
+        list.querySelectorAll('[data-del-box]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const boxId = btn.getAttribute('data-del-box');
+            const box = getBox(boxId);
+            if (!box) return;
+            const errEl = document.getElementById('manageError');
+            const hasItems = state.items.some(function (it) { return it.boxId === boxId; });
+            if (hasItems) {
+              errEl.textContent = 'Move or delete the items inside "' + box.name + '" first before deleting this box.';
+              errEl.hidden = false;
+              return;
+            }
+            errEl.hidden = true;
+            requestConfirm('Delete Storage Box', 'Remove "' + box.name + '"?', function () {
+              state.boxes = state.boxes.filter(function (b) { return b.id !== boxId; });
+              saveState();
+              renderBoxesManage();
+              renderAll();
+            });
+          });
+        });
+      }
+
+      document.getElementById('addBoxBtn').addEventListener('click', function () {
+        const roomId = document.getElementById('newBoxRoom').value;
+        const input = document.getElementById('newBoxName');
+        const name = input.value.trim();
+        const errEl = document.getElementById('manageError');
+        if (!roomId) {
+          errEl.textContent = 'Please add a room first.';
+          errEl.hidden = false;
+          return;
+        }
+        if (!name) {
+          errEl.textContent = 'Please enter a storage box name.';
+          errEl.hidden = false;
+          input.focus();
+          return;
+        }
+        errEl.hidden = true;
+        state.boxes.push({ id: uid('box'), roomId: roomId, name: name });
+        saveState();
+        input.value = '';
+        renderBoxesManage();
+        renderAll();
+      });
+
+      /* Share with Family */
+      function setStatus(id, msg, isError) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.classList.toggle('error', Boolean(isError));
+        el.hidden = false;
+      }
+
+      document.getElementById('openShareBtn').addEventListener('click', function () {
+        document.getElementById('copyTextStatus').hidden = true;
+        document.getElementById('exportStatus').hidden = true;
+        document.getElementById('importStatus').hidden = true;
+        const wrap = document.getElementById('exportCodeWrap');
+        wrap.hidden = true;
+        wrap.style.display = 'none';
+        openModal('shareModal');
+      });
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopyText(text);
+          });
+        }
+        return fallbackCopyText(text);
+      }
+
+      function fallbackCopyText(text) {
+        return new Promise(function (resolve, reject) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          ta.style.fontSize = '16px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            ta.setSelectionRange(0, text.length);
+            const ok = document.execCommand('copy');
+            if (ok) {
+              resolve();
+            } else {
+              reject(new Error('Copy command was blocked by browser.'));
+            }
+          } catch (err) {
+            reject(err);
+          } finally {
+            document.body.removeChild(ta);
+          }
+        });
+      }
+
+      document.getElementById('selectExportCodeBtn').addEventListener('click', function () {
+        const ta = document.getElementById('exportCodeText');
+        ta.focus();
+        ta.select();
+        try {
+          ta.setSelectionRange(0, ta.value.length);
+        } catch (err) {
+          // ignore on unsupported inputs
+        }
+        setStatus('exportStatus', 'Selected! Now tap Copy on your phone menu.', false);
+      });
+
+      document.getElementById('copyTextListBtn').addEventListener('click', function () {
+        if (state.items.length === 0) {
+          setStatus('copyTextStatus', 'Add some items first before copying your list.', true);
+          return;
+        }
+        const lines = ['🏠 Home Storage Box List'];
+        state.rooms.forEach(function (room) {
+          const roomBoxes = state.boxes.filter(function (b) { return b.roomId === room.id; });
+          const roomItems = state.items.filter(function (it) { return it.roomId === room.id; });
+          if (roomItems.length === 0) return;
+          lines.push('', room.emoji + ' ' + room.name.toUpperCase());
+          roomBoxes.forEach(function (box) {
+            const boxItems = roomItems.filter(function (it) { return it.boxId === box.id; });
+            if (boxItems.length === 0) return;
+            lines.push('  📦 ' + box.name);
+            boxItems.forEach(function (it) {
+              lines.push('    • ' + it.name + (it.description ? ' — ' + it.description : ''));
+            });
+          });
+        });
+        copyToClipboard(lines.join('\n'))
+          .then(function () { setStatus('copyTextStatus', 'Copied! Ready to paste into WhatsApp or family chat.', false); })
+          .catch(function () { setStatus('copyTextStatus', 'Could not copy automatically. Try downloading a backup instead.', true); });
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', function () {
+        const payload = JSON.stringify({ app: 'BoxPeek', version: 1, data: state });
+        const wrap = document.getElementById('exportCodeWrap');
+        const ta = document.getElementById('exportCodeText');
+        ta.value = payload;
+        wrap.hidden = false;
+        wrap.style.display = 'flex';
+        copyToClipboard(payload)
+          .then(function () {
+            setStatus('exportStatus', 'Data code copied! Send it to your family to paste into "Load a family member\'s list".', false);
+          })
+          .catch(function () {
+            ta.focus();
+            ta.select();
+            try { ta.setSelectionRange(0, payload.length); } catch (err) { /* ignore */ }
+            setStatus('exportStatus', 'Automatic copy is blocked on this phone. Tap "Select All" below (or tap & hold inside the box), then tap Copy.', true);
+          });
+      });
+
+      document.getElementById('downloadJsonBtn').addEventListener('click', function () {
+        try {
+          const payload = JSON.stringify({ app: 'BoxPeek', version: 1, data: state }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'boxpeek-storage-list.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          setStatus('exportStatus', 'Backup download started (works outside the preview if opened standalone).', false);
+        } catch (err) {
+          setStatus('exportStatus', 'Could not start download in this view. Try "Copy Data Code" instead.', true);
+        }
+      });
+
+      function parseImportedPayload(raw) {
+        const parsed = JSON.parse(raw);
+        const data = parsed && parsed.data ? parsed.data : parsed;
+        if (!data || !Array.isArray(data.rooms) || !Array.isArray(data.boxes) || !Array.isArray(data.items)) {
+          throw new Error('This does not look like a valid BoxPeek backup.');
+        }
+        return data;
+      }
+
+      function applyImport(raw, mode) {
+        let incoming;
+        try {
+          incoming = parseImportedPayload(raw);
+        } catch (err) {
+          setStatus('importStatus', err.message || 'Invalid JSON data.', true);
+          return;
+        }
+
+        if (mode === 'replace') {
+          state = incoming;
+          saveState();
+          renderAll();
+          document.getElementById('importJsonText').value = '';
+          setStatus('importStatus', 'List replaced with the shared family version!', false);
+          return;
+        }
+
+        // Merge by id, keeping newer updatedAt for items
+        incoming.rooms.forEach(function (r) {
+          if (r && r.id && !getRoom(r.id)) state.rooms.push(r);
+        });
+        incoming.boxes.forEach(function (b) {
+          if (b && b.id && !getBox(b.id)) state.boxes.push(b);
+        });
+        incoming.items.forEach(function (it) {
+          if (!it || !it.id) return;
+          const idx = state.items.findIndex(function (cur) { return cur.id === it.id; });
+          if (idx === -1) {
+            state.items.push(it);
+          } else {
+            const curTime = state.items[idx].updatedAt || '';
+            const newTime = it.updatedAt || '';
+            if (newTime >= curTime) {
+              state.items[idx] = it;
+            }
+          }
+        });
+        saveState();
+        renderAll();
+        document.getElementById('importJsonText').value = '';
+        setStatus('importStatus', 'Updates merged into your storage list!', false);
+      }
+
+      document.getElementById('importFileInput').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          document.getElementById('importJsonText').value = ev.target.result;
+          setStatus('importStatus', 'Backup loaded! Choose "Merge Updates" or "Replace My List".', false);
+        };
+        reader.onerror = function () {
+          setStatus('importStatus', 'Could not read that file.', true);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('importMergeBtn').addEventListener('click', function () {
+        const raw = document.getElementById('importJsonText').value.trim();
+        if (!raw) {
+          setStatus('importStatus', 'Please open a backup file or paste a data code first.', true);
+          return;
+        }
+        applyImport(raw, 'merge');
+      });
+
+      document.getElementById('importReplaceBtn').addEventListener('click', function () {
+        const raw = document.getElementById('importJsonText').value.trim();
+        if (!raw) {
+          setStatus('importStatus', 'Please open a backup file or paste a data code first.', true);
+          return;
+        }
+        requestConfirm(
+          'Replace My List',
+          'This will replace your current rooms, boxes, and items with the imported list. Continue?',
+          function () {
+            applyImport(raw, 'replace');
+          }
+        );
+      });
+
+      /* Keyboard escape to close modals */
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          ['confirmModal', 'shareModal', 'manageModal', 'detailModal', 'itemModal'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el && !el.hidden) el.hidden = true;
+          });
+        }
+      });
+
+      /* Boot */
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
